@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CLUS Lab Automation</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Windows lab workspace</p>
+          <h1>CLUS Lab Automation</h1>
+        </div>
+        <div id="statusBadge" class="badge">Loading scenario</div>
+      </section>
+
+      <section class="panel run-panel">
+        <form id="runForm">
+          <label>
+            Pod
+            <input id="podId" name="podId" type="text" placeholder="Example: 101" autocomplete="off" required>
+          </label>
+
+          <div class="toggles">
+            <label><input id="connectVpn" type="checkbox"> Connect VPN</label>
+            <label><input id="cleanPutty" type="checkbox"> Clean PuTTY</label>
+            <label><input id="importPuttySessions" type="checkbox"> Import PuTTY sessions</label>
+            <label><input id="skipConnectivity" type="checkbox"> Skip ping checks</label>
+          </div>
+
+          <button id="runButton" type="submit">Run Scenario</button>
+        </form>
+      </section>
+
+      <section class="layout">
+        <article class="panel">
+          <h2>Scenario</h2>
+          <dl id="scenarioSummary" class="summary"></dl>
+        </article>
+
+        <article class="panel">
+          <h2>Connectivity</h2>
+          <div id="results" class="results empty">No run yet.</div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Devices</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Host</th>
+                <th>Protocol</th>
+                <th>User</th>
+              </tr>
+            </thead>
+            <tbody id="devices"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

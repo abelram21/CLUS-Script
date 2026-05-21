@@ -1,0 +1,4 @@
+runtime/
+*.log
+PODdetails.txt
+SessionDetails.csv

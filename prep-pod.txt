@@ -1,0 +1,100 @@
+@echo off
+:start
+setlocal
+set /p "id=Enter Pod:"
+
+echo adding vpn credentials to PODdetails on desktop...
+@REM Session, name, user, password, start, stop, dns, shared, endpoint, publicip
+set ac_set=c2v1.txt
+echo connect dcloud-sjc-anyconnect.cisco.com>c2v1.txt
+echo VPN URL: dcloud-sjc-anyconnect.cisco.com> "..\PODdetails.txt"
+for /f "tokens=1-10 delims=," %%a in ('findstr /r "^%id%," "SessionDetails.csv"') do (
+	echo POD: %%a> "..\PODdetails.txt
+	echo VPN URL: dcloud-sjc-anyconnect.cisco.com>> "..\PODdetails.txt
+	for /f "tokens=1 delims=;" %%p in ("%%d") do (
+	echo %%p>>c2v1.txt
+	echo Username: %%p>>"..\PODdetails.txt"
+	)
+	echo %%e>>c2v1.txt
+	echo Password: %%e>>"..\PODdetails.txt"
+)
+echo adding device credentials to PODdetails on desktop...
+echo y>>c2v1.txt
+echo. >>"..\PODdetails.txt"
+echo. >>"..\PODdetails.txt"
+echo ---------------------------------------------------------------------------------------->>"..\PODdetails.txt"
+echo. >>"..\PODdetails.txt"
+echo Device Name	IP Address / Hostname	Protocol	User		Password >> "..\PODdetails.txt"
+echo EU-CE1		198.18.128.222		telnet		admin		C1sco12345 >> "..\PODdetails.txt"
+echo EU-CE2		198.18.128.223		telnet		admin		C1sco12345 >> "..\PODdetails.txt"
+echo EU-ASAv		198.18.128.254		ssh		admin		C1sco12345 >> "..\PODdetails.txt"
+echo Core8kv		198.18.128.220		telnet		admin		C1sco12345 >> "..\PODdetails.txt"
+echo EU-Nexus	198.18.128.221		telnet		admin		C1sco12345 >> "..\PODdetails.txt"
+echo EU-RouteServer	198.18.133.212		telnet		rview		rview >> "..\PODdetails.txt"
+echo Ubuntu50	198.19.40.5		SSH		root		C1sco12345 >> "..\PODdetails.txt"
+echo Win-Server	198.19.40.6		RDP		administrator	C1sco12345 >> "..\PODdetails.txt"
+echo PC21		198.19.40.50		RDP		admin		C1sco12345 >> "..\PODdetails.txt"
+echo PC10		198.19.50.1		RDP		admin		C1sco12345 >> "..\PODdetails.txt"
+echo PC11		198.19.50.2		RDP		admin		C1sco12345 >> "..\PODdetails.txt"
+
+echo copy diagram to desktop...
+xcopy /s LTRENT-2016-Topology.jpg ..\
+
+taskkill /f /im csc_ui.exe
+
+"C:\Program Files (x86)\Cisco\Cisco Secure Client\vpncli.exe" disconnect
+"C:\Program Files (x86)\Cisco\Cisco Secure Client\vpncli.exe" -s < c2v1.txt
+
+echo Lets verify connectivity to the Lab devices...
+echo route server: 
+ping -n 1 198.18.133.212 | find "TTL=" 
+echo.
+echo PE1: 
+ping -n 1 198.18.133.213 | find "TTL=" 
+echo.
+
+echo PE2: 
+ping -n 1 198.18.133.211 | find "TTL=" 
+echo.
+echo CE1: 
+ping -n 1 198.18.128.222 | find "TTL=" 
+echo.
+echo CE2: 
+ping -n 1 198.18.128.223 | find "TTL=" 
+echo.
+echo ASA: 
+ping -n 1 198.18.128.254 | find "TTL=" 
+echo.
+echo Core8kv: 
+ping -n 1 198.18.128.220 | find "TTL=" 
+echo.
+echo Nexus: 
+ping -n 1 198.18.128.221 | find "TTL=" 
+echo.
+Echo Checking hosts...
+echo Ubuntu50: 
+ping -n 1 198.19.40.5 | find "TTL=" 
+echo.
+echo Windows Server: 
+ping -n 1 198.19.40.6 | find "TTL=" 
+echo.
+echo PC21: 
+ping -n 1 198.19.40.50 | find "TTL=" 
+echo.
+echo PC10: 
+ping -n 1 198.19.50.1 | find "TTL=" 
+echo.
+echo PC11:
+ping -n 1 198.19.50.2 | find "TTL=" 
+echo.
+echo Connectivity Complete
+echo.
+echo cleaning putty sessions...
+putty.exe -cleanup
+echo Adding sessions to putty...
+putty-sessions.reg
+echo putty session added...
+set choice=
+set /p choice="Do you want to restart script? Press 'y' and enter for Yes: "
+if not '%choice%'=='' set choice=%choice:~0,1%
+if '%choice%'=='y' goto start
